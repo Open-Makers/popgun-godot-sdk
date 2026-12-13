@@ -63,6 +63,7 @@ Ready-to-use GDScript snippets in this repository:
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `server_addr` | `String` | `"127.0.0.1:7777"` | Target `host[:port]` or `ip[:port]` (IPv4). |
+| `rules_name` | `String` | `"space"` | Game ruleset negotiated during handshake (`"space"`, `"fps"`, `"moba"`, `"test"`). Must match the server's `--rules`. |
 | `auto_connect` | `bool` | `true` | Automatically connects in `_ready()`. |
 | `render_default_cubes` | `bool` | `true` | Spawns fallback `MeshInstance3D` cubes for replicated entities. Set `false` when rendering custom meshes. |
 | `input_enabled` | `bool` | `true` | Enables local keyboard/override input transmission. |
@@ -78,7 +79,7 @@ Ready-to-use GDScript snippets in this repository:
 | `get_player_id()` | `int` | Assigned server player ID, or `-1` before welcome. |
 | `get_snapshot_tick()` | `int` | Latest applied server snapshot tick. |
 | `get_net_stats()` | `Dictionary` | Live netcode telemetry (`connected`, `session_epoch`, `rtt_ms`, `packet_loss`, `bytes_sent`, `bytes_received`, `kb_in_per_sec`, `kb_out_per_sec`, `snapshots_per_sec`, `inputs_per_sec`, `server_tick_hz`, `snapshot_rate_hz`, `snapshot_rate_ratio`, `snapshot_tick`, `entity_count`, `bot_count`, `desired_bot_count`). |
-| `get_entities()` | `Array[Dictionary]` | Current replicated entities (`id`, `x`, `z`, `owner`, `is_own`, `is_bot`, `hp`, `alive`). |
+| `get_entities()` | `Array[Dictionary]` | Current replicated entities (`id`, `x`, `y`, `z`, `owner`, `is_own`, `is_bot`, `hp`, `shield`, `alive`). |
 | `set_move_override(world_x: float, world_z: float)` | `void` | Overrides WASD movement with an analog world-space vector. |
 | `clear_move_override()` | `void` | Restores keyboard movement. |
 | `set_aim_override(world_x: float, world_z: float)` | `void` | Overrides aim direction with a unit world-space vector. |
