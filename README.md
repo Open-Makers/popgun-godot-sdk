@@ -81,11 +81,13 @@ gh attestation verify popgun-godot-sdk-*.zip --owner Open-Makers
 ```gdscript
 extends Node3D
 
-@onready var client: PopgunClient = $PopgunClient
+var client: PopgunClient
 
 func _ready() -> void:
+    client = PopgunClient.new()
     client.auto_connect = false
     client.render_default_cubes = false
+    add_child(client)
     client.connect_to("127.0.0.1:7777")
 
 func _process(_delta: float) -> void:
