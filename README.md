@@ -37,6 +37,14 @@ Unzip `popgun-godot-sdk-v*.zip` into the root of your Godot project (creates `re
    - **Approx. AOI Ring** toggle (spatial interest-management radius visualizer)
    - One-click **Reconnect** with measured handshake latency & event log
 
+## Code Examples (`examples/godot/`)
+
+Ready-to-use GDScript snippets in this repository:
+- [`examples/godot/01_minimal_client.gd`](examples/godot/01_minimal_client.gd) — Connect, poll `get_entities()`, render custom 3D meshes (`render_default_cubes = false`).
+- [`examples/godot/02_analog_input_and_fire.gd`](examples/godot/02_analog_input_and_fire.gd) — Analog movement, aim override, and firing (`set_move_override`, `set_aim_override`, `set_fire_input`).
+- [`examples/godot/03_telemetry_overlay.gd`](examples/godot/03_telemetry_overlay.gd) — Live netcode HUD (`get_net_stats()`) + local bot stress test (`configure_bots`, up to 24 bots).
+- [`examples/godot/04_matchmaker_connect.gd`](examples/godot/04_matchmaker_connect.gd) — Regional server allocation via `POST /matchmake` (`HTTPRequest`) → `connect_to()`.
+
 ## Supported Rulesets
 
 | Ruleset | Genre | Default Tick Rate | Highlights |
