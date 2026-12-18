@@ -1,10 +1,10 @@
 cask "popgun-arena" do
-  version "0.9.0"
-  sha256 "55ba20cd620ce756e87b9a2c385a92daf46f4d7d851796fe254a93d78b42f051"
+  version "0.9.1"
+  sha256 "fe731159577a2d07019bd137def8c5a409ad1596001c65102352c86610abb0be"
 
   url "https://github.com/Open-Makers/popgun-godot-sdk/releases/download/v#{version}/popgun-arena-v#{version}-macos.zip"
   name "PopGun Arena"
-  desc "Standalone test game for the PopGun Multiplayer Engine (no Godot required)"
+  desc "Multiplayer space arena game powered by the PopGun engine"
   homepage "https://github.com/Open-Makers/popgun-godot-sdk"
 
   app "PopGun Arena.app"
