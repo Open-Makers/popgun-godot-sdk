@@ -1,6 +1,6 @@
 cask "popgun-killhouse" do
-  version "0.9.4"
-  sha256 "a427ffe27dde0c688cfd12248fd7cea827ef1e15f0e99342db29dcfec3d6ae45"
+  version "0.9.5"
+  sha256 "4bf1e92472bf25961bcb63299992d3262787f24dd801aaa9588f01168806a5d3"
 
   url "https://github.com/Open-Makers/popgun-godot-sdk/releases/download/v#{version}/popgun-killhouse-v#{version}-macos.zip"
   name "PopGun Killhouse"
