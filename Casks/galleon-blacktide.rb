@@ -1,6 +1,6 @@
 cask "galleon-blacktide" do
-  version "0.11.1"
-  sha256 "c303c6f22811a29c199da2c0921a0d67edd27f77f629233bfad15509d9384f13"
+  version "0.11.2"
+  sha256 "c29ccb36ee68ce7f0a2f7b065d17c772fd124b4ec4c54b7249b8b4afa4fecd04"
 
   url "https://github.com/Open-Makers/popgun-godot-sdk/releases/download/v#{version}/galleon-blacktide-v#{version}-macos.zip"
   name "Galleon Blacktide"
