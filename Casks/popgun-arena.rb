@@ -1,6 +1,6 @@
 cask "popgun-arena" do
-  version "0.14.0"
-  sha256 "99787a0ce17f7a99daf53f69deb89981fb956bea316932da96a78615ab1975cf"
+  version "0.15.0"
+  sha256 "f115f333939500f01f25c2c523765e980250c24ec7b2b75a0fe2cf0f07257d49"
 
   url "https://github.com/Open-Makers/popgun-godot-sdk/releases/download/v#{version}/popgun-arena-v#{version}-macos.zip"
   name "PopGun Arena"
