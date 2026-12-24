@@ -18,7 +18,7 @@ This repository publishes 100% of the client-side source code with zero obfuscat
 ## Prebuilt SDK Installation
 
 ### Graphical Installers (Recommended)
-Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.21.0`):
+Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.22.0`):
 - **macOS (Universal — Apple Silicon & Intel):** `popgun-godot-sdk-v*-macos-installer.dmg`
 - **Windows (x64):** `popgun-godot-sdk-v*-windows-setup.exe`
 - **Linux (x64):** `popgun-godot-sdk-v*-linux-installer.run`
@@ -37,15 +37,7 @@ irm https://github.com/Open-Makers/popgun-godot-sdk/releases/latest/download/ins
 ### Homebrew Tap (Standalone Demo Games on macOS)
 ```bash
 brew tap open-makers/popgun https://github.com/Open-Makers/popgun-godot-sdk
-brew install --cask popgun-arena
-brew install --cask galleon-blacktide
-brew install --cask new-nassau
-```
-
-For the Unity Space Arena cask (`popgun-arena-unity`), tap [`Open-Makers/popgun-unity-sdk`](https://github.com/Open-Makers/popgun-unity-sdk):
-```bash
-brew tap open-makers/popgun-unity https://github.com/Open-Makers/popgun-unity-sdk
-brew install --cask popgun-arena-unity
+brew install --cask popgun-arena galleon-blacktide new-nassau
 ```
 
 ## Build from Source
@@ -81,12 +73,12 @@ Open `build/game/project.godot`, `build/game/fps/project.godot`, or `build/game/
 
 ## Verification
 
-Every release includes `SHA256SUMS.txt` covering all SDK bundles and standalone game packages:
+Every release includes `SHA256SUMS.txt`:
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS.txt
 shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 ```
 
-## License & Third-Party Assets
+## License
 
-All source code in this repository is licensed under the **MIT License** (see [`LICENSE`](LICENSE)). Third-party audio, 3D models, and visual demo assets bundled in the demo games are governed by their respective licenses listed in the `CREDITS.txt` files alongside those assets.
+All source code in this repository is licensed under the **MIT License** (see [`LICENSE`](LICENSE)). Any bundled third-party demo assets follow their adjacent `CREDITS.txt` licenses.
