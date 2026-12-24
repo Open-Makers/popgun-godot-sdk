@@ -1,0 +1,7 @@
+# PopGun Arena FPS ("Galleon Blacktide") server configuration.
+# Run with:
+#   popgun-fps --config godot/addons/popgun/games/fps/server.toml --bind 0.0.0.0:7777
+
+rules = "fps"
+tick_hz = 128
+map = "maps/blacktide.pgmap"

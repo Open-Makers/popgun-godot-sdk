@@ -1,11 +1,24 @@
 # PopGun Godot SDK
 
-Official **Godot 4.5+** GDExtension SDK and interactive Space Arena demo for the **PopGun Multiplayer Engine** (protocol core `v1`, UDP default port `7777`).
+Official **Godot 4.5+** GDExtension SDK, client-side Rust crates, and full standalone test-game source code for the **PopGun Multiplayer Engine** (protocol core `v2`, UDP default port `7777`).
 
-## Install
+Looking for Unity? See [`Open-Makers/popgun-unity-sdk`](https://github.com/Open-Makers/popgun-unity-sdk).
+
+## What Is in This Repository
+
+This repository publishes 100% of the client-side source code with zero obfuscation so every SDK binary and demo game is inspectable and buildable from source:
+- `crates/sdk-godot/` — Godot 4.5+ GDExtension (`gdext`) bindings exposing `PopgunClient`.
+- `crates/{config,protocol,net,sim,spatial}/` — deterministic client-side simulation kernel, protocol codec, UDP transport, and spatial index.
+- `crates/rules-{space,fps,moba,survival,test}/` — deterministic shared genre rulesets.
+- `godot/addons/popgun/` — Godot plugin, `popgun.gdextension`, Space Arena demo, Blacktide FPS, and New Nassau Survival scenes.
+- `examples/godot/` — focused GDScript integration examples.
+- `build/game/` — standalone Godot 4.5+ game projects (`build/game`, `build/game/fps`, `build/game/survival`).
+- `scripts/build-godot-sdk.sh` — one-command native GDExtension build and addon sync script.
+
+## Prebuilt SDK Installation
 
 ### Graphical Installers (Recommended)
-Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest):
+Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.21.0`):
 - **macOS (Universal — Apple Silicon & Intel):** `popgun-godot-sdk-v*-macos-installer.dmg`
 - **Windows (x64):** `popgun-godot-sdk-v*-windows-setup.exe`
 - **Linux (x64):** `popgun-godot-sdk-v*-linux-installer.run`
@@ -21,139 +34,59 @@ curl -fsSL https://github.com/Open-Makers/popgun-godot-sdk/releases/latest/downl
 irm https://github.com/Open-Makers/popgun-godot-sdk/releases/latest/download/install-godot-sdk.ps1 | iex
 ```
 
-### Manual Install
-Unzip `popgun-godot-sdk-v*.zip` into the root of your Godot project (creates `res://addons/popgun/`).
+### Homebrew Tap (Standalone Demo Games on macOS)
+```bash
+brew tap open-makers/popgun https://github.com/Open-Makers/popgun-godot-sdk
+brew install --cask popgun-arena
+brew install --cask galleon-blacktide
+brew install --cask new-nassau
+```
 
-## Quick Start & Built-in Showcase Demo
+For the Unity Space Arena cask (`popgun-arena-unity`), tap [`Open-Makers/popgun-unity-sdk`](https://github.com/Open-Makers/popgun-unity-sdk):
+```bash
+brew tap open-makers/popgun-unity https://github.com/Open-Makers/popgun-unity-sdk
+brew install --cask popgun-arena-unity
+```
 
-1. Open your Godot 4.5+ project (or click **Project → Reload Current Project**).
-2. Press **F1** in the Godot editor and search **`PopgunClient`** to browse the built-in native Class Reference (compiled into the GDExtension).
-3. Open `res://addons/popgun/demo/demo.tscn` and press **F6**.
-4. Enter your server `host:port` (default UDP `7777`) or use **Matchmake** (`POST /matchmake`), optionally enable up to **24 local AI bots**, and click **Connect**.
-5. Press **F3** or **`~`** in-game to open the **Engine Telemetry HUD**:
-   - Live **RTT (ms)** and **Payload KB/s (in/out)** sparklines
-   - **Snapshot Rate** pace indicator & **Render Lerp Delta**
-   - **Server Ghost** toggle (raw un-interpolated server snapshot position)
-   - **Approx. AOI Ring** toggle (spatial interest-management radius visualizer)
-   - One-click **Reconnect** with measured handshake latency & event log
+## Build from Source
+
+### Prerequisites
+- Rust stable toolchain (see `rust-toolchain.toml`)
+- Godot 4.5+
+
+### 1. Run Deterministic Rust Tests
+```bash
+cargo test --workspace --locked
+```
+
+### 2. Build the Native GDExtension & Sync Addons
+```bash
+./scripts/build-godot-sdk.sh --release
+```
+
+This compiles `sdk-godot` into `godot/addons/popgun/bin/` and syncs `addons/popgun` into all three standalone game projects:
+- `build/game/` (PopGun Space Arena)
+- `build/game/fps/` (Galleon Blacktide FPS)
+- `build/game/survival/` (New Nassau Survival)
+
+### 3. Open in Godot 4.5+
+Open `build/game/project.godot`, `build/game/fps/project.godot`, or `build/game/survival/project.godot` in Godot 4.5+ and press **F5** to run or export directly.
 
 ## Code Examples (`examples/godot/`)
 
-Ready-to-use GDScript snippets in this repository:
-- [`examples/godot/01_minimal_client.gd`](examples/godot/01_minimal_client.gd) — Connect, poll `get_entities()`, render custom 3D meshes (`render_default_cubes = false`).
-- [`examples/godot/02_analog_input_and_fire.gd`](examples/godot/02_analog_input_and_fire.gd) — Analog movement, aim override, and firing (`set_move_override`, `set_aim_override`, `set_fire_input`).
-- [`examples/godot/03_telemetry_overlay.gd`](examples/godot/03_telemetry_overlay.gd) — Live netcode HUD (`get_net_stats()`) + local bot stress test (`configure_bots`, up to 24 bots).
-- [`examples/godot/04_matchmaker_connect.gd`](examples/godot/04_matchmaker_connect.gd) — Regional server allocation via `POST /matchmake` (`HTTPRequest`) → `connect_to()`.
-
-## Supported Rulesets
-
-| Ruleset | Genre | Default Tick Rate | Highlights |
-| --- | --- | --- | --- |
-| `space` | Space MMO | 30 Hz | 6DOF flight, lag-comp lasers/projectiles, safe zones, star-system bubbles |
-| `fps` | Arena-FPS | 128 Hz | Grounded 3D movement, capsule-vs-AABB collisions, hitscan headshot/torso rewind, DM/TDM |
-| `moba` | MOBA | 30 Hz | Waypoint pathfinding + RVO avoidance, schema abilities, 3 lanes/towers/minions, server Fog of War |
-| `test` | Reference demo | 30 Hz | Minimal 2D/3D arena used by `demo.tscn` and integration tests |
-
-## GDScript API Reference (`PopgunClient`)
-
-`PopgunClient` inherits from `Node`. Add it to your scene tree (or instantiate `PopgunClient.new()`). Full inline documentation is available in Godot's **F1** Class Reference.
-
-### Exported Properties
-
-| Property | Type | Default | Description |
-| --- | --- | --- | --- |
-| `server_addr` | `String` | `"127.0.0.1:7777"` | Target `host[:port]` or `ip[:port]` (IPv4). |
-| `rules_name` | `String` | `"space"` | Game ruleset negotiated during handshake (`"space"`, `"fps"`, `"moba"`, `"test"`). Must match the server's `--rules`. |
-| `auto_connect` | `bool` | `true` | Automatically connects in `_ready()`. |
-| `render_default_cubes` | `bool` | `true` | Spawns fallback `MeshInstance3D` cubes for replicated entities. Set `false` when rendering custom meshes. |
-| `input_enabled` | `bool` | `true` | Enables local keyboard/override input transmission. |
-
-### Methods
-
-| Method | Return | Description |
-| --- | --- | --- |
-| `connect_to(addr: String)` | `bool` | Resolves IPv4 `host[:port]` and starts a UDP session. |
-| `disconnect_from_server()` | `void` | Disconnects the player and any local demo bots. |
-| `is_connected_to_server()` | `bool` | `true` once the server sends `Welcome`. |
-| `get_status_text()` | `String` | Human-readable connection state or last error. |
-| `get_player_id()` | `int` | Assigned server player ID, or `-1` before welcome. |
-| `get_snapshot_tick()` | `int` | Latest applied server snapshot tick. |
-| `get_net_stats()` | `Dictionary` | Live netcode telemetry (`connected`, `session_epoch`, `rtt_ms`, `packet_loss`, `bytes_sent`, `bytes_received`, `kb_in_per_sec`, `kb_out_per_sec`, `snapshots_per_sec`, `inputs_per_sec`, `server_tick_hz`, `snapshot_rate_hz`, `snapshot_rate_ratio`, `snapshot_tick`, `entity_count`, `bot_count`, `desired_bot_count`). |
-| `get_entities()` | `Array[Dictionary]` | Current replicated entities (`id`, `x`, `y`, `z`, `owner`, `is_own`, `is_bot`, `hp`, `shield`, `alive`). |
-| `set_move_override(world_x: float, world_z: float)` | `void` | Overrides WASD movement with an analog world-space vector. |
-| `clear_move_override()` | `void` | Restores keyboard movement. |
-| `set_aim_override(world_x: float, world_z: float)` | `void` | Overrides aim direction with a unit world-space vector. |
-| `clear_aim_override()` | `void` | Restores default velocity-aligned aim. |
-| `set_fire_input(firing: bool)` | `void` | Sets/latches the fire button bit for the next input tick. |
-| `configure_bots(enabled: bool, count: int, difficulty: int)` | `void` | Manages `0..=24` local demo bots (`difficulty`: `0` Easy, `1` Normal, `2` Hard) with 1s retry backoff. |
-| `get_bot_count()` | `int` | Number of active local bots. |
-
-### Minimal GDScript Example
-
-```gdscript
-extends Node3D
-
-var client: PopgunClient
-
-func _ready() -> void:
-    client = PopgunClient.new()
-    client.auto_connect = false
-    client.render_default_cubes = false
-    add_child(client)
-    client.connect_to("127.0.0.1:7777")
-
-func _process(_delta: float) -> void:
-    if not client.is_connected_to_server():
-        return
-    var stats: Dictionary = client.get_net_stats()
-    # Read stats["rtt_ms"], stats["kb_in_per_sec"], stats["snapshot_rate_hz"], ...
-    for e in client.get_entities():
-        if e["is_own"]:
-            # Position your local ship/camera from e["x"], e["z"], e["hp"], e["alive"]
-            pass
-```
-
-## Matchmaker HTTP API (FPS & MOBA)
-
-Session-based games (`fps`, `moba`) allocate a dedicated match endpoint via the Matchmaker HTTP/1.1 JSON API before calling `client.connect_to(endpoint)`:
-
-- `GET /healthz` — allocator liveness (`active_matches`, `nodes`)
-- `POST /nodes` — register/update a game node slot
-- `POST /matchmake` — allocate a match in the lowest-RTT region (prefers warm pool)
-- `POST /nodes/{node_id}/drain` — drain a node without interrupting active matches
-- `POST /matches/{match_id}/finish` — release a finished match slot
-- `POST /warm-pool/replenish` — refill warm capacity across non-draining nodes
-
-```gdscript
-func request_match(matchmaker_url: String) -> void:
-    var http := HTTPRequest.new()
-    add_child(http)
-    http.request_completed.connect(func(_r, code, _h, body):
-        if code == 200:
-            var data := JSON.parse_string(body.get_string_from_utf8())
-            client.connect_to(data["endpoint"])
-        http.queue_free()
-    )
-    var payload := JSON.stringify({
-        "rules": "fps",
-        "max_players": 16,
-        "pings": [
-            {"region": "eu-central", "rtt_ms": 18},
-            {"region": "us-east", "rtt_ms": 95}
-        ]
-    })
-    http.request(matchmaker_url + "/matchmake", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload)
-```
-
-## Machine-Readable Contract & AI Agents
-
-Installed inside `res://addons/popgun/`:
-- `capabilities.json` — machine-readable SDK version, minimum Godot version, protocol version, supported rulesets, matchmaker endpoints, and structured error codes.
-- `AGENTS.md` — local vs. remote MCP boundary guide and recovery table for coding agents.
+- [`examples/godot/01_minimal_client.gd`](examples/godot/01_minimal_client.gd) — Connect, poll `get_entities()`, render custom 3D meshes.
+- [`examples/godot/02_analog_input_and_fire.gd`](examples/godot/02_analog_input_and_fire.gd) — Analog movement, aim override, and firing.
+- [`examples/godot/03_telemetry_overlay.gd`](examples/godot/03_telemetry_overlay.gd) — Live netcode HUD (`get_net_stats()`) + local bot stress test.
+- [`examples/godot/04_matchmaker_connect.gd`](examples/godot/04_matchmaker_connect.gd) — Regional server allocation via `POST /matchmake` -> `connect_to()`.
 
 ## Verification
 
-Every release includes `SHA256SUMS.txt` and SLSA Build Provenance attestations signed by GitHub Actions:
+Every release includes `SHA256SUMS.txt` covering all SDK bundles and standalone game packages:
 ```bash
-gh attestation verify popgun-godot-sdk-v*.zip --repo Open-Makers/muliplayer-fps-engine
+sha256sum --ignore-missing -c SHA256SUMS.txt
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 ```
+
+## License & Third-Party Assets
+
+All source code in this repository is licensed under the **MIT License** (see [`LICENSE`](LICENSE)). Third-party audio, 3D models, and visual demo assets bundled in the demo games are governed by their respective licenses listed in the `CREDITS.txt` files alongside those assets.

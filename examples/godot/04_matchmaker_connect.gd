@@ -1,11 +1,7 @@
 extends Node
-## Example 4: Allocate a regional server via `POST /matchmake` and connect `PopgunClient`.
-##
-## Sends player region pings to the PopGun Matchmaker HTTP API, handles `200` and `503`,
-## and connects the GDExtension client directly to the allocated UDP endpoint.
 
 @export var matchmaker_url := "http://127.0.0.1:8080"
-@export var ruleset := "fps" # "space", "fps", "moba", or "test"
+@export var ruleset := "fps"
 @export var max_players := 16
 
 var _client: PopgunClient

@@ -1,13 +1,9 @@
 extends Node3D
-## Example 1: Minimal authoritative multiplayer client with custom meshes.
-##
-## Attach to a Node3D with a Camera3D and DirectionalLight3D.
-## Sets `render_default_cubes = false` and renders replicated entities from `get_entities()`.
 
 @export var server_addr := "127.0.0.1:7777"
 
 var _client: PopgunClient
-var _nodes: Dictionary = {} # entity_id (int) -> MeshInstance3D
+var _nodes: Dictionary = {}
 
 
 func _ready() -> void:

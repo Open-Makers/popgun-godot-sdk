@@ -1,0 +1,8 @@
+# PopGun — New Nassau ("Survival") Caribbean island server configuration.
+# Run with:
+#   popgun-survival --config godot/addons/popgun/games/survival/server.toml --bind 0.0.0.0:7777
+
+rules = "survival"
+tick_hz = 20
+map = "new-nassau"
+

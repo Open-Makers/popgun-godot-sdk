@@ -1,0 +1,22 @@
+; Engine configuration file for standalone PopGun — New Nassau (Pirate Sandbox) exports.
+
+config_version=5
+
+[application]
+
+config/name="New Nassau"
+config/description="PopGun — New Nassau: 18th-century Caribbean pirate voxel sandbox powered by PopGun"
+run/main_scene="res://addons/popgun/games/survival/sandbox.tscn"
+config/features=PackedStringArray("4.8")
+config/icon="res://icon.png"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

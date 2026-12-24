@@ -1,0 +1,20 @@
+; Engine configuration file for standalone PopGun Arena exports.
+
+config_version=5
+
+[application]
+
+config/name="PopGun Arena"
+config/description="PopGun Multiplayer Engine standalone test game"
+run/main_scene="res://addons/popgun/demo/demo.tscn"
+config/features=PackedStringArray("4.8")
+config/icon="res://icon.png"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[rendering]
+
+textures/vram_compression/import_etc2_astc=true

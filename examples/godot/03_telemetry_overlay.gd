@@ -1,8 +1,4 @@
 extends Node
-## Example 3: Live netcode telemetry HUD (`get_net_stats`) + local bot stress test.
-##
-## Displays RTT, packet loss, payload KB/s in/out, snapshot rate, and entity counts
-## in a top-left Label, and spawns 8 local bots against the server.
 
 @export var server_addr := "127.0.0.1:7777"
 @export_range(0, 24) var bot_count := 8
@@ -15,7 +11,7 @@ func _ready() -> void:
 	_client = PopgunClient.new()
 	_client.auto_connect = false
 	add_child(_client)
-	_client.configure_bots(bot_count > 0, bot_count, 1) # 0=Easy, 1=Normal, 2=Hard
+	_client.configure_bots(bot_count > 0, bot_count, 1)
 	_client.connect_to(server_addr)
 
 	var layer := CanvasLayer.new()

@@ -1,0 +1,23 @@
+GALLEON BLACKTIDE — CREDITS & SOURCES
+======================================
+
+GAME ENGINE & SDK
+- PopGun Multiplayer Engine (Rust 128 Hz authoritative simulation + GDExtension SDK)
+  https://github.com/Open-Makers/muliplayer-fps-engine
+- Godot Engine 4 (MIT License)
+  https://godotengine.org
+
+SOUNDTRACK (SEA SHANTIES — CUSTOM MP3 TRACKS)
+- "Never Take Our Souls" (Main Menu Theme) — Supplied by Open Makers
+- "Batten Down the Hatches" (Deck Battle) — Supplied by Open Makers
+- "The Captain's Watch" (Deck Battle) — Supplied by Open Makers
+- "The Captain's Watch (Reprise)" (Deck Battle) — Supplied by Open Makers
+- "The Captain's Lullaby" (Deck Battle) — Supplied by Open Makers
+
+SOUND EFFECTS & 3D ART
+- Procedural 44.1 kHz 18th-century black-powder SFX (flintlock, blunderbuss,
+  cutlass steel, ship bell, wooden deck footsteps, ocean swell) — Original Open Makers
+- Procedural PBR textures (weathered planks, tarred oak, forged iron, naval brass,
+  woven sailcloth, wool, leather), sunset sky, GLSL ocean shader, 3-deck galleon
+  "Blacktide", naval cannons/barrels/crates/lanterns, 6 original pirate crew
+  characters & 3 weapons — 100% Original Open Makers assets (zero third-party art)

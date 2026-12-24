@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "sdk_version": "0.1.0",
+  "godot_min_version": "4.5",
+  "protocol_core_version": 2,
+  "default_port": 7777,
+  "supported_rules": ["space", "fps", "moba", "survival", "test"],
+  "matchmaker_http_endpoints": [
+    "GET /healthz",
+    "POST /nodes",
+    "POST /matchmake",
+    "POST /nodes/{node_id}/drain",
+    "POST /matches/{match_id}/finish",
+    "POST /warm-pool/replenish"
+  ],
+  "examples": [
+    {
+      "name": "space-arena-demo",
+      "rules": "space",
+      "scene": "res://addons/popgun/demo/demo.tscn",
+      "script": "res://addons/popgun/demo/demo.gd"
+    },
+    {
+      "name": "fps-arena-blacktide",
+      "rules": "fps",
+      "scene": "res://addons/popgun/games/fps/fps_arena.tscn",
+      "script": "res://addons/popgun/games/fps/fps_arena.gd",
+      "map_pgmap": "res://addons/popgun/games/fps/maps/blacktide.pgmap",
+      "server_config": "res://addons/popgun/games/fps/server.toml"
+    },
+    {
+      "name": "survival-voxel-sandbox",
+      "rules": "survival",
+      "scene": "res://addons/popgun/games/survival/sandbox.tscn",
+      "script": "res://addons/popgun/games/survival/sandbox.gd",
+      "server_config": "res://addons/popgun/games/survival/server.toml"
+    }
+  ],
+  "local_actions": [
+    "edit_scenes_and_gdscript",
+    "validate_sector_toml",
+    "run_local_godot_client",
+    "spawn_local_demo_bots"
+  ],
+  "remote_mcp_actions": [
+    "start_stop_restart_server",
+    "read_server_status_and_address",
+    "edit_server_config_and_tuning",
+    "read_console_logs_and_metrics"
+  ],
+  "unsupported_mechanics": [
+    "custom_server_code",
+    "peer_to_peer_host",
+    "client_authoritative_damage",
+    "raw_sql_from_client"
+  ],
+  "error_codes": [
+    {
+      "code": "INCOMPATIBLE_GODOT_VERSION",
+      "field": "godot_version",
+      "retryable": false,
+      "recovery": "Upgrade Godot to 4.5+ and reinstall addons/popgun from the matching release."
+    },
+    {
+      "code": "INCOMPATIBLE_PROTOCOL_VERSION",
+      "field": "protocol_core_version",
+      "retryable": false,
+      "recovery": "Pin the PopGun server image and popgun-godot-sdk release to the same version tag."
+    },
+    {
+      "code": "UNSUPPORTED_RULESET",
+      "field": "rules",
+      "retryable": false,
+      "recovery": "Select one of supported_rules listed in capabilities.json."
+    },
+    {
+      "code": "UNSUPPORTED_MECHANIC",
+      "field": "mechanic",
+      "retryable": false,
+      "recovery": "Use authoritative server tuning/config via PopGun MCP instead of unsupported client/server hooks."
+    }
+  ]
+}

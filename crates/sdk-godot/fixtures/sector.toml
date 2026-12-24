@@ -1,0 +1,171 @@
+schema_version = 1
+plugin_version = "0.1.0"
+runtime_version = "0.1.0"
+sector_name = "PopGun Reference Sector"
+
+[[systems]]
+id = "sol-prime"
+display_name = "Sol Prime"
+safe_zone_radius = 120.0
+
+[[systems.stations]]
+node_path = "/SolPrime/CentralStation"
+position = [0.0, 0.0, 0.0]
+docking_radius = 45.0
+
+[[systems.gates]]
+node_path = "/SolPrime/GateToBelt9"
+position = [320.0, 0.0, 0.0]
+trigger_radius = 25.0
+target_system_id = "belt-9"
+
+[[systems.gates]]
+node_path = "/SolPrime/GateToNebula"
+position = [0.0, 0.0, -320.0]
+trigger_radius = 25.0
+target_system_id = "nebula-gate"
+
+[[systems.asteroid_fields]]
+node_path = "/SolPrime/InnerBelt"
+center = [-180.0, 15.0, 90.0]
+radius = 95.0
+density = 24
+
+[[systems.respawn_points]]
+node_path = "/SolPrime/StationRespawn"
+position = [0.0, 0.0, 65.0]
+
+[[systems.colliders]]
+node_path = "/SolPrime/CentralStation/HullCollider"
+position = [0.0, 0.0, 0.0]
+[systems.colliders.shape]
+kind = "sphere"
+radius = 28.0
+
+[[systems.presentation_hooks]]
+event = "ship_destroyed"
+vfx_resource = "res://addons/popgun/demo/vfx/explosion.tscn"
+sfx_resource = "res://addons/popgun/demo/audio/01-1087500-Synthaurion-Rebelion.mp3"
+
+[[systems]]
+id = "belt-9"
+display_name = "Belt-9 Mining Expanse"
+safe_zone_radius = 80.0
+
+[[systems.stations]]
+node_path = "/Belt9/RefineryOutpost"
+position = [-90.0, 0.0, 0.0]
+docking_radius = 35.0
+
+[[systems.gates]]
+node_path = "/Belt9/GateToSolPrime"
+position = [-300.0, 0.0, 0.0]
+trigger_radius = 25.0
+target_system_id = "sol-prime"
+
+[[systems.gates]]
+node_path = "/Belt9/GateToOuterForge"
+position = [310.0, 0.0, 40.0]
+trigger_radius = 25.0
+target_system_id = "outer-forge"
+
+[[systems.asteroid_fields]]
+node_path = "/Belt9/RichField"
+center = [80.0, -10.0, 30.0]
+radius = 160.0
+density = 48
+
+[[systems.respawn_points]]
+node_path = "/Belt9/OutpostRespawn"
+position = [-90.0, 0.0, 55.0]
+
+[[systems.colliders]]
+node_path = "/Belt9/RefineryOutpost/CoreBox"
+position = [-90.0, 0.0, 0.0]
+[systems.colliders.shape]
+kind = "box"
+half_extents = [20.0, 12.0, 20.0]
+
+[[systems]]
+id = "nebula-gate"
+display_name = "Nebula Gate"
+safe_zone_radius = 60.0
+
+[[systems.stations]]
+node_path = "/NebulaGate/RelayBeacon"
+position = [0.0, 10.0, 0.0]
+docking_radius = 30.0
+
+[[systems.gates]]
+node_path = "/NebulaGate/GateToSolPrime"
+position = [0.0, 0.0, 300.0]
+trigger_radius = 25.0
+target_system_id = "sol-prime"
+
+[[systems.gates]]
+node_path = "/NebulaGate/GateToOuterForge"
+position = [280.0, 0.0, -140.0]
+trigger_radius = 25.0
+target_system_id = "outer-forge"
+
+[[systems.asteroid_fields]]
+node_path = "/NebulaGate/DustRing"
+center = [-120.0, 20.0, -60.0]
+radius = 110.0
+density = 18
+
+[[systems.respawn_points]]
+node_path = "/NebulaGate/RelayRespawn"
+position = [0.0, 10.0, 50.0]
+
+[[systems.colliders]]
+node_path = "/NebulaGate/RelayBeacon/Pylon"
+position = [0.0, 10.0, 0.0]
+[systems.colliders.shape]
+kind = "capsule"
+radius = 8.0
+height = 42.0
+
+[[systems]]
+id = "outer-forge"
+display_name = "Outer Forge"
+safe_zone_radius = 70.0
+
+[[systems.stations]]
+node_path = "/OuterForge/Foundry"
+position = [0.0, 0.0, 0.0]
+docking_radius = 40.0
+
+[[systems.gates]]
+node_path = "/OuterForge/GateToBelt9"
+position = [-310.0, 0.0, -40.0]
+trigger_radius = 25.0
+target_system_id = "belt-9"
+
+[[systems.gates]]
+node_path = "/OuterForge/GateToNebula"
+position = [-220.0, 0.0, 200.0]
+trigger_radius = 25.0
+target_system_id = "nebula-gate"
+
+[[systems.asteroid_fields]]
+node_path = "/OuterForge/SlagField"
+center = [140.0, -25.0, -80.0]
+radius = 130.0
+density = 32
+
+[[systems.respawn_points]]
+node_path = "/OuterForge/FoundryRespawn"
+position = [0.0, 0.0, 60.0]
+
+[[systems.colliders]]
+node_path = "/OuterForge/Foundry/CrystalHull"
+position = [0.0, 0.0, 0.0]
+[systems.colliders.shape]
+kind = "convex_hull"
+vertices = [
+  [0.0, 18.0, 0.0],
+  [16.0, -8.0, 16.0],
+  [-16.0, -8.0, 16.0],
+  [0.0, -8.0, -18.0],
+]
