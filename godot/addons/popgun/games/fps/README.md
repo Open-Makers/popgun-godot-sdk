@@ -41,6 +41,6 @@ Writes `godot/addons/popgun/games/fps/maps/blacktide.pgmap` (binary `PGM1` BVH m
 - `blacktide_models.gd` — 6 original pirate crew avatars + 1st/3rd-person Flintlock, Cutlass, and Blunderbuss models
 - `blacktide_audio.gd` — sea-shanty MP3 music player & procedural black-powder / steel SFX
 - `audio/music/*.mp3` — 5 sea-shanty tracks
-- `maps/blacktide.pgmap` — server collision & spawn file ready to upload to `popgun-fps` (`/maps/blacktide.pgmap`)
+- `maps/blacktide.pgmap` — server collision & spawn file ready to upload to `popgun-fps` (`data/maps/blacktide.pgmap` on hosted servers)
 - `server.toml` — `popgun-fps --config` file (`rules = "fps"`, `tick_hz = 128`, `map = "maps/blacktide.pgmap"`)
 - `CREDITS.txt` — asset & soundtrack attributions shown in the in-game Credits modal

@@ -554,7 +554,7 @@ func _on_map_changed(map_name: String, map_hash: String, map_epoch: int) -> void
 	if name_mismatch or hash_mismatch:
 		_map_mismatch_active = true
 		if _map_warning_label != null:
-			_map_warning_label.text = "⚠ SERVER MAP MISMATCH: server runs '%s' (%s) — switch server.toml to map = \"blacktide\"!" % [map_name, map_hash.left(8)]
+			_map_warning_label.text = "⚠ SERVER MAP MISMATCH: server runs '%s' (%s) — switch server.toml to map = \"data/maps/blacktide.pgmap\"!" % [map_name, map_hash.left(8)]
 			_map_warning_label.visible = not _menu_open
 	else:
 		_map_mismatch_active = false
