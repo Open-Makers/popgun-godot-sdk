@@ -1,6 +1,6 @@
 # PopGun — New Nassau (Caribbean Pirate Sandbox)
 
-Standalone Golden Age of Piracy Caribbean survival & settlement-building sandbox shipped inside the PopGun Godot SDK (`addons/popgun/games/survival/`). Connects to the authoritative 20 Hz `rules-survival` server (`popgun-survival`) with lazy RLE 16×64×16 chunk streaming.
+Standalone Golden Age of Piracy Caribbean survival & settlement-building sandbox shipped inside the PopGun Godot SDK (`addons/popgun/games/survival/`). Connects to the authoritative 20 Hz `rules-survival` server with lazy RLE 16×64×16 chunk streaming.
 
 ## Island & Gameplay Loop
 
@@ -11,14 +11,8 @@ Standalone Golden Age of Piracy Caribbean survival & settlement-building sandbox
 
 ## Quick start
 
-1. Start the authoritative survival server:
-   ```bash
-   cargo run --release -p popgun-survival -- \
-     --config godot/addons/popgun/games/survival/server.toml \
-     --bind 0.0.0.0:7777 \
-     --world-save /tmp/popgun-survival.save
-   ```
-2. Open `res://addons/popgun/games/survival/sandbox.tscn` in Godot 4.5+ and press **F6** (or launch via `popgun-survival://127.0.0.1:7777`).
+1. Create a survival server in your PopGun Server Panel and note its `<YOUR_SERVER_HOST>:<PORT>`.
+2. Open `res://addons/popgun/games/survival/sandbox.tscn` in Godot 4.5+ and press **F6** (or launch via `popgun-survival://<YOUR_SERVER_HOST>:<PORT>`).
 
 ## Controls
 
@@ -43,4 +37,4 @@ Standalone Golden Age of Piracy Caribbean survival & settlement-building sandbox
 - `nassau_materials.gd` — PBR terrain/granite/wood/thatch materials and storm/daylight-reactive ocean & directional stream shaders
 - `nassau_actors.gd` — organic 3D fauna, hunted carcasses, island warriors, pirates, 18th-century ladies, held items, and anchored pirate ships
 - `audio/` — calm acoustic 3-track soundtrack + procedural stream, gale, and gathering SFX
-- `server.toml` — `popgun-survival --config` file (`rules = "survival"`, `tick_hz = 20`, `map = "new-nassau"`)
+- `server.toml` — hosted-server config file (`rules = "survival"`, `tick_hz = 20`, `map = "new-nassau"`)

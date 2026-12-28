@@ -1,5 +1,7 @@
 # PopGun Godot SDK
 
+> **New to PopGun?** Follow the illustrated tutorial: [Your First Multiplayer Game in Godot 4 (10 Minutes)](https://github.com/Open-Makers/popgun-godot-sdk/blob/main/godot/addons/popgun/docs/getting-started.md)
+
 Official **Godot 4.5+** GDExtension SDK for the **PopGun Multiplayer Engine** (protocol core `v2`, UDP default port `7777`).
 
 ## Requirements

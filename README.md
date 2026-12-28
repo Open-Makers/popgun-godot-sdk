@@ -4,6 +4,12 @@ Official **Godot 4.5+** GDExtension SDK, client-side Rust crates, and full stand
 
 Looking for Unity? See [`Open-Makers/popgun-unity-sdk`](https://github.com/Open-Makers/popgun-unity-sdk).
 
+## Start Here: Build Your First Multiplayer Game in 10 Minutes
+
+Follow the illustrated tutorial: [`godot/addons/popgun/docs/getting-started.md`](godot/addons/popgun/docs/getting-started.md).
+
+Connect to the hosted server shown in your PopGun Server Panel (`<YOUR_SERVER_HOST>:<PORT>`). The SDK does not run or bundle a game server.
+
 ## What Is in This Repository
 
 This repository publishes 100% of the client-side source code with zero obfuscation so every SDK binary and demo game is inspectable and buildable from source:
@@ -18,7 +24,7 @@ This repository publishes 100% of the client-side source code with zero obfuscat
 ## Prebuilt SDK Installation
 
 ### Graphical Installers (Recommended)
-Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.24.1`):
+Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.24.2`):
 - **macOS (Universal — Apple Silicon & Intel):** `popgun-godot-sdk-v*-macos-installer.dmg`
 - **Windows (x64):** `popgun-godot-sdk-v*-windows-setup.exe`
 - **Linux (x64):** `popgun-godot-sdk-v*-linux-installer.run`

@@ -1,17 +1,12 @@
 # Galleon Blacktide — 18th-Century Pirate Ship Arena FPS
 
-Standalone 3-deck pirate ship Arena FPS shipped inside the PopGun Godot SDK (`addons/popgun/games/fps/`). It runs on the authoritative 128 Hz `rules-fps` simulation (`popgun-fps` binary) with server-side lag-compensated hitscan, melee Cutlass, 6-pellet Brass Blunderbuss, 6 original pirate crew avatars, sea-shanty soundtrack, and deterministic 3D `.pgmap` BVH geometry.
+Standalone 3-deck pirate ship Arena FPS shipped inside the PopGun Godot SDK (`addons/popgun/games/fps/`). It runs on the authoritative 128 Hz `rules-fps` simulation (hosted PopGun FPS server) with server-side lag-compensated hitscan, melee Cutlass, 6-pellet Brass Blunderbuss, 6 original pirate crew avatars, sea-shanty soundtrack, and deterministic 3D `.pgmap` BVH geometry.
 
 ## Quick start
 
-1. Start the authoritative FPS server with the 3-deck `blacktide.pgmap` galleon:
-   ```bash
-   cargo run --release -p popgun-fps -- \
-     --config godot/addons/popgun/games/fps/server.toml \
-     --bind 0.0.0.0:7777
-   ```
+1. Create an FPS server in your PopGun Server Panel and upload the 3-deck `blacktide.pgmap` galleon (see below). Note its `<YOUR_SERVER_HOST>:<PORT>`.
 2. Open `res://addons/popgun/games/fps/fps_arena.tscn` in Godot 4.5+ and press **F6** (Run Current Scene).
-3. Choose your pirate crew member and click **Board Ship (Connect)** (defaults to `127.0.0.1:7777`). Five AI pirate bots join automatically on both crews.
+3. Choose your pirate crew member and click **Board Ship (Connect)** (enter your `<YOUR_SERVER_HOST>:<PORT>`). Five AI pirate bots join automatically on both crews.
 
 ## Controls
 
@@ -41,6 +36,6 @@ Writes `godot/addons/popgun/games/fps/maps/blacktide.pgmap` (binary `PGM1` BVH m
 - `blacktide_models.gd` — 6 original pirate crew avatars + 1st/3rd-person Flintlock, Cutlass, and Blunderbuss models
 - `blacktide_audio.gd` — sea-shanty MP3 music player & procedural black-powder / steel SFX
 - `audio/music/*.mp3` — 5 sea-shanty tracks
-- `maps/blacktide.pgmap` — server collision & spawn file ready to upload to `popgun-fps` (`data/maps/blacktide.pgmap` on hosted servers)
-- `server.toml` — `popgun-fps --config` file (`rules = "fps"`, `tick_hz = 128`, `map = "maps/blacktide.pgmap"`)
+- `maps/blacktide.pgmap` — server collision & spawn file ready to upload to your hosted server (`data/maps/blacktide.pgmap`)
+- `server.toml` — hosted-server config file (`rules = "fps"`, `tick_hz = 128`, `map = "maps/blacktide.pgmap"`)
 - `CREDITS.txt` — asset & soundtrack attributions shown in the in-game Credits modal
