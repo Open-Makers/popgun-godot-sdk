@@ -1,6 +1,6 @@
 cask "new-nassau" do
-  version "0.27.0"
-  sha256 "21e5be4acfb747b60678742f84ee1b80d07eb9b15b8af99f15035705aac75d32"
+  version "0.27.1"
+  sha256 "3c8bd5cea1440557f5ed2ed1a687facb29957c43a2e697556e5f97edde7114c4"
 
   url "https://github.com/Open-Makers/popgun-godot-sdk/releases/download/v#{version}/new-nassau-v#{version}-macos.zip"
   name "New Nassau"
