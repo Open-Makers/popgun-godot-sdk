@@ -165,6 +165,7 @@ mod space {
             roll: 0,
             buttons,
             client_tick,
+            ..SpaceInput::default()
         }
     }
 
@@ -201,10 +202,10 @@ mod space {
                 x: f.x,
                 y: f.y,
                 z: f.z,
-                yaw: 0.0,
+                yaw: f.yaw,
                 pitch: 0.0,
                 owner: f.owner,
-                team: 0,
+                team: f.team,
                 hp: f.hull.clamp(0.0, 255.0).round() as u8,
                 shield: f.shield,
                 alive: f.alive,
@@ -212,7 +213,7 @@ mod space {
                 carcass: false,
                 shot_seq: 0,
                 weapon: 0,
-                character: 0,
+                character: f.kind,
             })
         }
 

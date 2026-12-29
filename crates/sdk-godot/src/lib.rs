@@ -1874,10 +1874,7 @@ impl PopgunClient {
             d.set("pitch", entity.pitch);
             d.set("owner", i64::from(entity.owner));
             d.set("team", i64::from(entity.team));
-            d.set(
-                "is_own",
-                entity.owner != 0 && own_player_id == Some(entity.owner),
-            );
+            d.set("is_own", self.is_own_entity(entity, own_player_id));
             d.set("is_bot", bot_ids.contains(&entity.owner));
             d.set("hp", i64::from(entity.hp));
             d.set("shield", entity.shield);
@@ -2460,7 +2457,7 @@ impl PopgunClient {
         let own_player_id = self.session.as_ref().and_then(|s| s.player_id);
         let snapshot_entities = self.entities.clone();
         for entity in &snapshot_entities {
-            let is_own = entity.owner != 0 && own_player_id == Some(entity.owner);
+            let is_own = self.is_own_entity(entity, own_player_id);
             let mut cube = match self.cubes.get(&entity.id) {
                 Some(cube) => cube.clone(),
                 None => {
@@ -2471,6 +2468,17 @@ impl PopgunClient {
             };
             cube.set_position(Vector3::new(entity.x, 0.0, entity.z));
         }
+    }
+
+    /// Own entity that the player flies; `space` also replicates non-ship kinds (`kind > 1`).
+    fn is_own_entity(&self, entity: &DecodedEntity, own_player_id: Option<u32>) -> bool {
+        let space = self
+            .session
+            .as_ref()
+            .is_some_and(|s| s.rules_name == "space");
+        entity.owner != 0
+            && own_player_id == Some(entity.owner)
+            && (!space || entity.character <= 1)
     }
 
     fn spawn_cube(&mut self, is_own: bool) -> Gd<MeshInstance3D> {
@@ -2688,6 +2696,8 @@ mod tests {
         space.extend_from_slice(&82.4f32.to_le_bytes());
         space.extend_from_slice(&50.0f32.to_le_bytes());
         space.push(1);
+        space.extend_from_slice(&[2, 1]);
+        space.extend_from_slice(&0.5f32.to_le_bytes());
         assert_eq!(
             space_codec.decode_entity(2, &space),
             Some(DecodedEntity {
@@ -2695,10 +2705,10 @@ mod tests {
                 x: 12.5,
                 y: -3.0,
                 z: 44.0,
-                yaw: 0.0,
+                yaw: 0.5,
                 pitch: 0.0,
                 owner: 9,
-                team: 0,
+                team: 2,
                 hp: 82,
                 shield: 50.0,
                 alive: true,
@@ -2706,7 +2716,7 @@ mod tests {
                 carcass: false,
                 shot_seq: 0,
                 weapon: 0,
-                character: 0,
+                character: 1,
             })
         );
         assert_eq!(space_codec.decode_entity(2, &space[..23]), None);
