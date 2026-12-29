@@ -374,7 +374,13 @@ mod moba {
                     z_dm: -i32::from(input.move_y),
                 }
             };
-            push_capped(&mut self.0, MobaInput { command });
+            push_capped(
+                &mut self.0,
+                MobaInput {
+                    cmd_seq: 0,
+                    command,
+                },
+            );
             protocol::encode(&protocol::Input {
                 tick,
                 ack_snapshot_tick: ack,
@@ -399,18 +405,18 @@ mod moba {
                 x: f.x,
                 y: 0.0,
                 z: f.z,
-                yaw: 0.0,
+                yaw: f.yaw,
                 pitch: 0.0,
-                owner: 0,
+                owner: f.owner,
                 team: f.team,
                 hp: f.hp.min(255) as u8,
-                shield: 0.0,
+                shield: f.mana,
                 alive: f.hp > 0,
                 crouched: false,
                 carcass: false,
-                shot_seq: 0,
-                weapon: 0,
-                character: 0,
+                shot_seq: f.cast_seq,
+                weapon: f.status_flags,
+                character: (f.kind & 0x03) | (f.level.min(63) << 2),
             })
         }
 
