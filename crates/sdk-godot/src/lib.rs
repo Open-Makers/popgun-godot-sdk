@@ -2698,6 +2698,7 @@ mod tests {
         space.push(1);
         space.extend_from_slice(&[2, 1]);
         space.extend_from_slice(&0.5f32.to_le_bytes());
+        space.extend_from_slice(&[0; 5]);
         assert_eq!(
             space_codec.decode_entity(2, &space),
             Some(DecodedEntity {
