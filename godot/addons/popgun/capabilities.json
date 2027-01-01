@@ -25,7 +25,7 @@
       "rules": "fps",
       "scene": "res://addons/popgun/games/fps/fps_arena.tscn",
       "script": "res://addons/popgun/games/fps/fps_arena.gd",
-      "map_pgmap": "res://addons/popgun/games/fps/maps/blacktide.pgmap",
+      "map_pgmap": "fastdl (announced via Control::MapFile, verified with SHA-256)",
       "server_config": "res://addons/popgun/games/fps/server.toml"
     },
     {

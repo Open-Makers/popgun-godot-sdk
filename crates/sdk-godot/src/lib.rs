@@ -29,7 +29,7 @@ use godot::classes::{BoxMesh, INode, Input, MeshInstance3D, Node, StandardMateri
 use godot::global::Key;
 use godot::prelude::*;
 use net::{Channel, DEV_PRIVATE_KEY, DEV_PROTOCOL_ID, LinkStats, NetClient};
-use protocol::{CORE_VERSION, Control, FullSnapshot, Hello, Tick};
+use protocol::{CORE_VERSION, Control, FullSnapshot, Hello, MapFile, MapFileError, Tick};
 
 const DEFAULT_RULES_NAME: &str = "space";
 const DEFAULT_PORT: u16 = 7777;
@@ -807,6 +807,27 @@ fn format_map_hash(hash: u64) -> String {
     format!("{hash:016x}")
 }
 
+fn format_sha256_hex(hash: &[u8; 32]) -> String {
+    use std::fmt::Write;
+    let mut s = String::with_capacity(64);
+    for b in hash {
+        let _ = write!(&mut s, "{b:02x}");
+    }
+    s
+}
+
+fn verify_map_file_bytes(map_file: Option<&MapFile>, bytes: &[u8]) -> i64 {
+    let Some(file) = map_file else {
+        return 1;
+    };
+    match file.verify(bytes) {
+        Ok(()) => 0,
+        Err(MapFileError::SizeMismatch) => 2,
+        Err(MapFileError::HashMismatch) => 3,
+        Err(MapFileError::BadUrl | MapFileError::BadSize) => 1,
+    }
+}
+
 fn snapshot_matches_epoch(snapshot: &FullSnapshot, current_epoch: u16) -> bool {
     snapshot.map_epoch == current_epoch
 }
@@ -827,6 +848,8 @@ struct Session {
     map_hash: u64,
     map_epoch: u16,
     pending_map_change: Option<MapIdentity>,
+    map_file: Option<MapFile>,
+    pending_map_file: Option<MapFile>,
     recent_inputs: Box<dyn InputBuffer>,
     send_accumulator: f64,
     last_fps_yaw_mrad: i16,
@@ -862,6 +885,8 @@ impl Session {
             map_hash: 0,
             map_epoch: 0,
             pending_map_change: None,
+            map_file: None,
+            pending_map_file: None,
             recent_inputs: codec.make_input_buffer(),
             send_accumulator: 0.0,
             last_fps_yaw_mrad: 0,
@@ -923,6 +948,8 @@ impl Session {
                         hash: w.map_hash,
                         epoch: w.map_epoch,
                     });
+                    self.map_file = None;
+                    self.pending_map_file = None;
                 }
                 Ok(Control::MapChange {
                     map_name,
@@ -950,6 +977,18 @@ impl Session {
                         hash: map_hash,
                         epoch: map_epoch,
                     });
+                    self.map_file = None;
+                    self.pending_map_file = None;
+                }
+                Ok(Control::MapFile(file)) => {
+                    if file.validate().is_ok() {
+                        self.map_file = Some(file.clone());
+                        self.pending_map_file = Some(file);
+                    } else {
+                        godot_error!("popgun: ignoring invalid map_file declaration");
+                        self.map_file = None;
+                        self.pending_map_file = None;
+                    }
                 }
                 Ok(Control::Reject { reason }) => {
                     let msg = format!("{reason:?}");
@@ -1243,6 +1282,7 @@ impl INode for PopgunClient {
             return;
         }
         let pending_map = session.pending_map_change.take();
+        let pending_map_file = session.pending_map_file.take();
         let was_welcomed = session.welcomed;
         if let Some(pid) = session.player_id {
             self.status_text = format!("Connected (Player #{pid})");
@@ -1358,6 +1398,15 @@ impl INode for PopgunClient {
             self.base_mut().emit_signal(
                 "map_changed",
                 &[name.to_variant(), hash.to_variant(), epoch.to_variant()],
+            );
+        }
+        if let Some(mf) = pending_map_file {
+            let url = GString::from(&mf.url);
+            let sha = GString::from(&format_sha256_hex(&mf.sha256));
+            let size = i64::from(mf.size);
+            self.base_mut().emit_signal(
+                "map_file_ready",
+                &[url.to_variant(), sha.to_variant(), size.to_variant()],
             );
         }
         if let Some(snapshot) = snapshot {
@@ -1601,9 +1650,9 @@ impl PopgunClient {
     #[signal]
     fn map_changed(map_name: GString, map_hash: GString, map_epoch: i64);
 
-    /// Emitted by [`verify_local_map_hash`] when the local map asset hash differs from the server's.
+    /// Emitted when the server announces a downloadable map file via `Control::MapFile`.
     #[signal]
-    fn map_mismatch(map_name: GString, server_hash: GString, local_hash: GString);
+    fn map_file_ready(url: GString, sha256_hex: GString, size: i64);
 
     /// Returns the server's active map name (empty if not connected or map-less genre).
     #[func]
@@ -1625,35 +1674,42 @@ impl PopgunClient {
         self.session.as_ref().map_or(0, |s| i64::from(s.map_epoch))
     }
 
-    /// Verifies that a local map asset's 16-char hex hash matches the server's active `map_hash`.
-    ///
-    /// Returns `true` when hashes match or when the server reported `map_hash == 0` (unhashed map).
-    /// Emits `map_mismatch(map_name, server_hash, local_hash)` and returns `false` on mismatch.
+    /// Returns the server's announced downloadable map file URL (empty when none).
     #[func]
-    fn verify_local_map_hash(&mut self, local_hash_hex: GString) -> bool {
-        let Some(session) = self.session.as_ref() else {
-            return true;
-        };
-        if session.map_hash == 0 {
-            return true;
+    fn get_map_file_url(&self) -> GString {
+        let url = self
+            .session
+            .as_ref()
+            .and_then(|s| s.map_file.as_ref())
+            .map_or("", |f| f.url.as_str());
+        GString::from(url)
+    }
+
+    /// Returns the server's announced map file SHA-256 as 64 lowercase hex characters (empty when none).
+    #[func]
+    fn get_map_file_sha256(&self) -> GString {
+        match self.session.as_ref().and_then(|s| s.map_file.as_ref()) {
+            Some(f) => GString::from(&format_sha256_hex(&f.sha256)),
+            None => GString::new(),
         }
-        let server_hash = format_map_hash(session.map_hash);
-        let local_norm = local_hash_hex.to_string().trim().to_ascii_lowercase();
-        if local_norm == server_hash {
-            return true;
-        }
-        let map_name = GString::from(&session.map_name);
-        let server_gs = GString::from(&server_hash);
-        let local_gs = GString::from(&local_norm);
-        self.base_mut().emit_signal(
-            "map_mismatch",
-            &[
-                map_name.to_variant(),
-                server_gs.to_variant(),
-                local_gs.to_variant(),
-            ],
-        );
-        false
+    }
+
+    /// Returns the server's announced map file size in bytes (`0` when none).
+    #[func]
+    fn get_map_file_size(&self) -> i64 {
+        self.session
+            .as_ref()
+            .and_then(|s| s.map_file.as_ref())
+            .map_or(0, |f| i64::from(f.size))
+    }
+
+    /// Verifies downloaded map bytes against the server's active `MapFile` declaration.
+    ///
+    /// Returns: `0` ok, `1` no map file, `2` size mismatch, `3` hash mismatch.
+    #[func]
+    fn verify_map_file(&self, bytes: PackedByteArray) -> i64 {
+        let map_file = self.session.as_ref().and_then(|s| s.map_file.as_ref());
+        verify_map_file_bytes(map_file, bytes.as_slice())
     }
 
     /// Encodes 3D collision mesh geometry and spawn points into the binary `.pgmap` format (`PGM1`).
@@ -2600,6 +2656,22 @@ mod tests {
         assert!(!snapshot_matches_epoch(&old_snap, 1));
         assert!(snapshot_matches_epoch(&new_snap, 1));
         assert_eq!(format_map_hash(0x00ab_cdef), "0000000000abcdef");
+    }
+
+    #[test]
+    fn map_file_helpers_format_and_verify() {
+        let file = MapFile::new(
+            "https://fastdl.example.com/maps/blacktide.pgmap".into(),
+            b"hello map",
+        )
+        .expect("valid map file");
+        let hex = format_sha256_hex(&file.sha256);
+        assert_eq!(hex.len(), 64);
+        assert!(hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
+        assert_eq!(verify_map_file_bytes(None, b"hello map"), 1);
+        assert_eq!(verify_map_file_bytes(Some(&file), b"hello map"), 0);
+        assert_eq!(verify_map_file_bytes(Some(&file), b"hello"), 2);
+        assert_eq!(verify_map_file_bytes(Some(&file), b"hello ma!"), 3);
     }
 
     #[cfg(feature = "genre-fps")]

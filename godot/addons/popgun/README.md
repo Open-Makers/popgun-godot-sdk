@@ -74,7 +74,10 @@ Official **Godot 4.5+** GDExtension SDK for the **PopGun Multiplayer Engine** (p
 | `get_map_name()` | `String` | Active server map identifier from `Welcome` or `Control::MapChange`. |
 | `get_map_hash()` | `String` | 16-char lowercase hex 64-bit content hash of the active server map. |
 | `get_map_epoch()` | `int` | Monotonic map epoch (`FullSnapshot` packets from older epochs are ignored automatically). |
-| `verify_local_map_hash(local_hash_hex: String)` | `bool` | Compares a local `.pgmap` hash against the server's `map_hash`; emits `map_mismatch` on mismatch. |
+| `get_map_file_url()` | `String` | Announced FastDL URL for the active server map file (empty when none). |
+| `get_map_file_sha256()` | `String` | 64-char lowercase hex SHA-256 of the active server map file (empty when none). |
+| `get_map_file_size()` | `int` | Expected byte size of the active server map file (`0` when none). |
+| `verify_map_file(bytes: PackedByteArray)` | `int` | Verifies downloaded map bytes against the active `MapFile` (`0` ok, `1` no map file, `2` size mismatch, `3` hash mismatch). |
 | `encode_pgmap(name: String, vertices: PackedVector3Array, indices: PackedInt32Array, spawns: Array)` | `PackedByteArray` | Encodes arbitrary 3D triangle mesh + spawn points into binary `PGM1` `.pgmap` bytes (`genre-fps` feature). |
 | `hash_pgmap_bytes(bytes: PackedByteArray)` | `String` | Computes the 64-bit lowercase hex content hash of `.pgmap` bytes (`genre-fps` feature). |
 
@@ -83,7 +86,7 @@ Official **Godot 4.5+** GDExtension SDK for the **PopGun Multiplayer Engine** (p
 | Signal | Arguments | Description |
 | --- | --- | --- |
 | `map_changed` | `(map_name: String, map_hash: String, map_epoch: int)` | Emitted on `Welcome` (initial map) and on server-initiated `changelevel` (`Control::MapChange`). |
-| `map_mismatch` | `(map_name: String, expected_hash: String, local_hash: String)` | Emitted by `verify_local_map_hash()` when the local map asset hash differs from the server's hash. |
+| `map_file_ready` | `(url: String, sha256_hex: String, size: int)` | Emitted when the server announces a downloadable map file via `Control::MapFile` (after `Welcome` or `Control::MapChange`). |
 
 ### Minimal GDScript Example
 

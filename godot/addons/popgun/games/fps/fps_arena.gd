@@ -13,7 +13,6 @@ const BlacktideAudio := preload("res://addons/popgun/games/fps/blacktide_audio.g
 const BlacktideMap := preload("res://addons/popgun/games/fps/blacktide_map.gd")
 const BlacktideModels := preload("res://addons/popgun/games/fps/blacktide_models.gd")
 const CREDITS_PATH := "res://addons/popgun/games/fps/CREDITS.txt"
-const LOCAL_PGMAP_PATH := "res://addons/popgun/games/fps/maps/blacktide.pgmap"
 const PREFS_PATH := "user://blacktide_prefs.cfg"
 
 const EYE_HEIGHT := 1.6
@@ -123,8 +122,12 @@ var _ocean_time := 0.0
 var _my_alive := false
 var _spawn_yaw_initialized := false
 var _recapture_fire_suppress := 0.0
-var _local_map_hash := ""
 var _map_mismatch_active := false
+var _map_name_mismatch := false
+var _map_http: HTTPRequest = null
+var _map_download_sha := ""
+var _map_verified_sha := ""
+var _map_download_gen := 0
 var _menu_open := true
 var _was_connected := false
 var _fire_queued := false
@@ -191,11 +194,6 @@ func _ready() -> void:
 	_build_map()
 	_build_camera_rig()
 	_build_client()
-	if FileAccess.file_exists(LOCAL_PGMAP_PATH):
-		var map_bytes := FileAccess.get_file_as_bytes(LOCAL_PGMAP_PATH)
-		_local_map_hash = str(PopgunClient.hash_pgmap_bytes(map_bytes))
-	if _local_map_hash.is_empty():
-		push_warning("blacktide: local .pgmap missing or unreadable for hash check")
 	_build_ui()
 	_load_user_prefs()
 	_set_menu_open(true)
@@ -537,8 +535,35 @@ func _build_client() -> void:
 	_client.input_enabled = false
 	if _client.has_signal("map_changed"):
 		_client.connect("map_changed", _on_map_changed)
+	if _client.has_signal("map_file_ready"):
+		_client.connect("map_file_ready", _on_map_file_ready)
 	add_child(_client)
 	_sync_loadout()
+
+
+func _show_map_warning(message: String) -> void:
+	_map_mismatch_active = true
+	if _map_warning_label != null:
+		_map_warning_label.text = message
+		_map_warning_label.visible = not _menu_open
+
+
+func _clear_map_warning() -> void:
+	_map_mismatch_active = false
+	if _map_warning_label != null:
+		_map_warning_label.visible = false
+
+
+func _cancel_map_download(reset_verified: bool = false) -> void:
+	_map_download_gen += 1
+	_map_download_sha = ""
+	if reset_verified:
+		_map_verified_sha = ""
+		_map_name_mismatch = false
+	if _map_http != null:
+		_map_http.cancel_request()
+		_map_http.queue_free()
+		_map_http = null
 
 
 func _on_map_changed(map_name: String, map_hash: String, map_epoch: int) -> void:
@@ -547,19 +572,116 @@ func _on_map_changed(map_name: String, map_hash: String, map_epoch: int) -> void
 	if _status_label != null and not map_name.is_empty():
 		_status_label.text = "Map: %s (#%d, %s)" % [map_name, map_epoch, map_hash.left(8)]
 	var norm_name := map_name.strip_edges().get_file().get_basename().to_lower()
-	var name_mismatch := (not norm_name.is_empty() and norm_name != "blacktide")
-	var hash_mismatch := false
-	if not _local_map_hash.is_empty() and not map_hash.is_empty() and map_hash != "0000000000000000":
-		hash_mismatch = not _client.verify_local_map_hash(_local_map_hash)
-	if name_mismatch or hash_mismatch:
-		_map_mismatch_active = true
-		if _map_warning_label != null:
-			_map_warning_label.text = "⚠ SERVER MAP MISMATCH: server runs '%s' (%s) — switch server.toml to map = \"data/maps/blacktide.pgmap\"!" % [map_name, map_hash.left(8)]
-			_map_warning_label.visible = not _menu_open
+	_map_name_mismatch = (not norm_name.is_empty() and norm_name != "blacktide")
+	if _map_name_mismatch:
+		_show_map_warning("⚠ SERVER MAP MISMATCH: server runs '%s' (%s) — switch server.toml to map = \"maps/blacktide.pgmap\"!" % [map_name, map_hash.left(8)])
 	else:
-		_map_mismatch_active = false
-		if _map_warning_label != null:
-			_map_warning_label.visible = false
+		_clear_map_warning()
+
+
+func _on_map_file_ready(url: String, sha: String, size: int) -> void:
+	if url.is_empty() or sha.is_empty() or size <= 0:
+		return
+	if sha == _map_download_sha:
+		return
+	if sha == _map_verified_sha:
+		if not _map_name_mismatch:
+			_clear_map_warning()
+		return
+	_cancel_map_download()
+	_map_download_sha = sha
+	_start_map_download(url, sha, size, 0, _map_download_gen)
+
+
+func _start_map_download(url: String, sha: String, size: int, attempt: int, gen: int) -> void:
+	if gen != _map_download_gen or _client == null or str(_client.get_map_file_sha256()) != sha:
+		return
+	if _map_http != null:
+		_map_http.cancel_request()
+		_map_http.queue_free()
+		_map_http = null
+	var http := HTTPRequest.new()
+	http.max_redirects = 0
+	http.body_size_limit = size
+	http.timeout = 10.0 + float(size) / 262144.0
+	add_child(http)
+	_map_http = http
+	http.request_completed.connect(
+		func(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+			_on_map_download_completed(http, url, sha, size, attempt, gen, result, response_code, body)
+	)
+	var err := http.request(url)
+	if err != OK:
+		_retry_or_fail_map_download(http, url, sha, size, attempt, gen, "request error %d" % err, true)
+
+
+func _on_map_download_completed(
+	http: HTTPRequest,
+	url: String,
+	sha: String,
+	size: int,
+	attempt: int,
+	gen: int,
+	result: int,
+	response_code: int,
+	body: PackedByteArray,
+) -> void:
+	if _map_http == http:
+		_map_http = null
+	if is_instance_valid(http):
+		http.queue_free()
+	if gen != _map_download_gen or _client == null or str(_client.get_map_file_sha256()) != sha:
+		return
+	if result != HTTPRequest.RESULT_SUCCESS:
+		if result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+			_map_download_sha = ""
+			_show_map_warning("⚠ Server map file changed on disk — restart the server")
+			return
+		var retryable := result != HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED
+		_retry_or_fail_map_download(null, url, sha, size, attempt, gen, "network error %d" % result, retryable)
+		return
+	if response_code != 200:
+		var retryable := response_code == 429 or (response_code >= 500 and response_code < 600)
+		_retry_or_fail_map_download(null, url, sha, size, attempt, gen, "HTTP %d" % response_code, retryable)
+		return
+	_map_download_sha = ""
+	var verify_rc: int = _client.verify_map_file(body)
+	if verify_rc == 0:
+		_map_verified_sha = sha
+		if not _map_name_mismatch:
+			_clear_map_warning()
+	elif verify_rc == 2 or verify_rc == 3:
+		_show_map_warning("⚠ Server map file changed on disk — restart the server")
+	else:
+		_show_map_warning("⚠ Map download failed (verify error %d)" % verify_rc)
+
+
+func _retry_or_fail_map_download(
+	http: HTTPRequest,
+	url: String,
+	sha: String,
+	size: int,
+	attempt: int,
+	gen: int,
+	reason: String,
+	retryable: bool,
+) -> void:
+	if http != null:
+		if _map_http == http:
+			_map_http = null
+		if is_instance_valid(http):
+			http.queue_free()
+	if gen != _map_download_gen or _client == null or str(_client.get_map_file_sha256()) != sha:
+		return
+	if retryable and attempt < 2:
+		var delay := randf_range(0.5, 1.5)
+		get_tree().create_timer(delay).timeout.connect(
+			func() -> void:
+				_start_map_download(url, sha, size, attempt + 1, gen)
+		)
+		return
+	_map_download_sha = ""
+	_show_map_warning("⚠ Map download failed (%s)" % reason)
 
 
 func _make_panel_style() -> StyleBoxFlat:
@@ -1331,7 +1453,8 @@ func _on_connect_impl(from_launch: bool) -> void:
 		_client.disconnect_from_server()
 		_was_connected = false
 		_spawn_yaw_initialized = false
-		_map_mismatch_active = false
+		_cancel_map_download(true)
+		_clear_map_warning()
 		_my_team = 0
 		_reset_local_movement_state()
 		_equip_weapon_visual(_selected_weapon)
@@ -1628,7 +1751,8 @@ func _process(delta: float) -> void:
 	elif not connected and _was_connected:
 		_was_connected = false
 		_spawn_yaw_initialized = false
-		_map_mismatch_active = false
+		_cancel_map_download(true)
+		_clear_map_warning()
 		_my_team = 0
 		_reset_local_movement_state()
 		_equip_weapon_visual(_selected_weapon)
@@ -2779,7 +2903,8 @@ func _apply_launch_target(addr: String, connect_now: bool) -> void:
 		_client.disconnect_from_server()
 		_was_connected = false
 		_spawn_yaw_initialized = false
-		_map_mismatch_active = false
+		_cancel_map_download(true)
+		_clear_map_warning()
 		_my_team = 0
 		_reset_local_movement_state()
 		_equip_weapon_visual(_selected_weapon)

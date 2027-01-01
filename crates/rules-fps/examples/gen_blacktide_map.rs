@@ -644,11 +644,6 @@ fn main() {
         std::fs::create_dir_all(parent).expect("create maps directory");
     }
     std::fs::write(&out, &bytes).expect("write blacktide.pgmap");
-    let godot_maps_dir = manifest_dir.join("../../godot/addons/popgun/games/fps/maps");
-    if godot_maps_dir.is_dir() {
-        let godot_out = godot_maps_dir.join("blacktide.pgmap");
-        std::fs::write(&godot_out, &bytes).expect("write godot blacktide.pgmap");
-    }
     println!(
         "wrote {} ({} bytes, {} vertices, {} triangles, {} spawns, {} triggers)",
         out.display(),
