@@ -24,6 +24,7 @@
 //! | `Hello`          | C → S     | ReliableOrdered |
 //! | `Welcome`/`Reject` | S → C   | ReliableOrdered |
 //! | `MapFile`        | S → C     | ReliableOrdered |
+//! | `GameConfig`     | S → C     | ReliableOrdered |
 //! | `Ping`           | C → S     | ReliableOrdered |
 //! | `Pong`           | S → C     | ReliableOrdered |
 //! | `Input<I>`       | C → S     | Unreliable      |
@@ -203,6 +204,9 @@ pub fn validate_map_file_url(url: &str) -> Result<(), MapFileError> {
     Ok(())
 }
 
+/// Maximum canonical `[game]` TOML config payload size sent via [`Control::GameConfig`] (64 KiB).
+pub const MAX_GAME_CONFIG_BYTES: usize = 64 * 1024;
+
 /// Handshake, keep-alive, reconnect and resync messages (rules-independent).
 #[derive(Debug, Clone, PartialEq, Eq, Encode, Decode)]
 pub enum Control {
@@ -242,6 +246,10 @@ pub enum Control {
     },
     /// Server → client on ReliableOrdered right after Welcome/MapChange when the map is downloadable.
     MapFile(MapFile),
+    /// Canonical TOML of the server's validated `[game]` rules config, constant for the
+    /// instance lifetime, sent on ReliableOrdered after `Welcome` (and `MapFile`) on join
+    /// and reconnect.
+    GameConfig(String),
 }
 
 /// Client → server. `inputs` holds the newest inputs, oldest first; the last
@@ -437,6 +445,7 @@ mod tests {
         assert_round_trip(Control::MapFile(
             MapFile::new("https://fastdl.example.com/maps/arena.pgmap".into(), b"map").unwrap(),
         ));
+        assert_round_trip(Control::GameConfig("tick_hz = 60\n".into()));
     }
 
     #[test]
@@ -529,6 +538,11 @@ mod tests {
         .unwrap();
         let bytes = encode(&Control::MapFile(map_file));
         assert!(decode::<ControlV2>(&bytes).is_err());
+
+        let game_cfg = Control::GameConfig("speed = 42.0\n".into());
+        let game_cfg_bytes = encode(&game_cfg);
+        assert!(decode::<ControlV2>(&game_cfg_bytes).is_err());
+        assert_eq!(decode::<Control>(&game_cfg_bytes).unwrap(), game_cfg);
 
         let v2_welcome_bytes = encode(&ControlV2::Welcome(welcome.clone()));
         assert_eq!(

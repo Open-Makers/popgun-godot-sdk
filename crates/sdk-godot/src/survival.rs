@@ -489,10 +489,12 @@ mod tests {
     #[test]
     fn snapshot_delta_and_inventory_sync_update_state() {
         let mut st = SurvivalClientState::new();
-        let mut server_world = ChunkWorld::empty(7);
         let coord = ChunkCoord { cx: 0, cz: 0 };
-        server_world.ensure_chunk(coord);
-        let snap = server_world.chunk_snapshot(coord).expect("snapshot");
+        let snap = WorldMsg::ChunkSnapshot {
+            coord,
+            revision: 0,
+            rle_blocks: rules_survival::chunks::encode_rle(&vec![BlockId::DIRT.0; CHUNK_VOLUME]),
+        };
         st.apply_rules_data(&snap.encode()).expect("apply snapshot");
 
         assert_eq!(st.take_dirty_chunks(), vec![coord]);

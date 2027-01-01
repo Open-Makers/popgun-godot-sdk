@@ -639,7 +639,7 @@ fn main() {
         .encode()
         .expect("blacktide map must validate and encode");
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let out = manifest_dir.join("maps/blacktide.pgmap");
+    let out = manifest_dir.join("../../maps/blacktide.pgmap");
     if let Some(parent) = out.parent() {
         std::fs::create_dir_all(parent).expect("create maps directory");
     }

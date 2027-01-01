@@ -37,4 +37,4 @@ Standalone Golden Age of Piracy Caribbean survival & settlement-building sandbox
 - `nassau_materials.gd` — PBR terrain/granite/wood/thatch materials and storm/daylight-reactive ocean & directional stream shaders
 - `nassau_actors.gd` — organic 3D fauna, hunted carcasses, island warriors, pirates, 18th-century ladies, held items, and anchored pirate ships
 - `audio/` — calm acoustic 3-track soundtrack + procedural stream, gale, and gathering SFX
-- `server.toml` — hosted-server config file (`rules = "survival"`, `tick_hz = 20`, `map = "new-nassau"`)
+- `server.toml` — hosted-server config file (`rules = "survival"`, `tick_hz = 20`, `map = "maps/new-nassau.toml"`)
