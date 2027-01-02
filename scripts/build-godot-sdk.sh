@@ -13,20 +13,6 @@ usage() {
   exit 2
 }
 
-sync_addon_to_game_project() {
-  local project_dir="$1"
-  local dest_addon="${project_dir}/addons/popgun"
-  if [[ -d "${project_dir}" ]]; then
-    rm -rf "${dest_addon}"
-    mkdir -p "${project_dir}/addons"
-    cp -R "${ADDON_ROOT}" "${dest_addon}"
-    if [[ -f "${REPO_ROOT}/assets/brand/popgun-multiplayer-server-icon.png" && ! -f "${project_dir}/icon.png" ]]; then
-      cp "${REPO_ROOT}/assets/brand/popgun-multiplayer-server-icon.png" "${project_dir}/icon.png"
-    fi
-    printf 'Synced addon to %s\n' "${dest_addon}"
-  fi
-}
-
 main() {
   local profile="debug"
   local target_triple=""
@@ -139,12 +125,6 @@ main() {
     codesign --force --sign - "${dst_dir}/${lib_name}" >/dev/null
   fi
   printf 'Installed %s\n' "${dst_dir}/${lib_name}"
-
-  if [[ -d "${REPO_ROOT}/build/game" ]]; then
-    sync_addon_to_game_project "${REPO_ROOT}/build/game"
-    sync_addon_to_game_project "${REPO_ROOT}/build/game/fps"
-    sync_addon_to_game_project "${REPO_ROOT}/build/game/survival"
-  fi
 }
 
 main "$@"

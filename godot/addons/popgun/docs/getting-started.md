@@ -164,4 +164,4 @@ If it still will not connect, read `client.get_status_text()` — it contains th
 ## Next steps
 
 - Browse the full `PopgunClient` reference: press **F1** in the editor and search `PopgunClient`, or see the [SDK README](https://github.com/Open-Makers/popgun-godot-sdk/blob/main/godot/addons/popgun/README.md).
-- Run the bundled demo: `res://addons/popgun/demo/demo.tscn` (**F6**).
+- Try the standalone Space Arena demo: [`Open-Makers/popgun-space-arena-godot`](https://github.com/Open-Makers/popgun-space-arena-godot).

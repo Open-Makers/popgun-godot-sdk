@@ -1,8 +1,15 @@
 # PopGun Godot SDK
 
-Official **Godot 4.5+** GDExtension SDK, client-side Rust crates, and full standalone test-game source code for the **PopGun Multiplayer Engine** (protocol core `v2`, UDP default port `7777`).
+Official **Godot 4.5+** GDExtension SDK and client-side Rust crates for the **PopGun Multiplayer Engine** (protocol core `v2`, UDP default port `7777`).
 
 Looking for Unity? See [`Open-Makers/popgun-unity-sdk`](https://github.com/Open-Makers/popgun-unity-sdk).
+
+## Standalone Demo Games
+
+Demo games live in their own repositories and consume this SDK:
+- [`Open-Makers/popgun-space-arena-godot`](https://github.com/Open-Makers/popgun-space-arena-godot) — PopGun Space Arena (Godot)
+- [`Open-Makers/popgun-galleon-blacktide`](https://github.com/Open-Makers/popgun-galleon-blacktide) — Galleon Blacktide (FPS)
+- [`Open-Makers/popgun-new-nassau`](https://github.com/Open-Makers/popgun-new-nassau) — New Nassau (Survival)
 
 ## Start Here: Build Your First Multiplayer Game in 10 Minutes
 
@@ -12,19 +19,18 @@ Connect to the hosted server shown in your PopGun Server Panel (`<YOUR_SERVER_HO
 
 ## What Is in This Repository
 
-This repository publishes 100% of the client-side source code with zero obfuscation so every SDK binary and demo game is inspectable and buildable from source:
+This repository publishes 100% of the client-side source code with zero obfuscation so every SDK binary is inspectable and buildable from source:
 - `crates/sdk-godot/` — Godot 4.5+ GDExtension (`gdext`) bindings exposing `PopgunClient`.
 - `crates/{config,protocol,net,sim,spatial}/` — deterministic client-side simulation kernel, protocol codec, UDP transport, and spatial index.
 - `crates/rules-{space,fps,moba,survival,test}/` — deterministic shared genre rulesets.
-- `godot/addons/popgun/` — Godot plugin, `popgun.gdextension`, Space Arena demo, Blacktide FPS, and New Nassau Survival scenes.
+- `godot/addons/popgun/` — Godot plugin, `popgun.gdextension`, docs, and agent contract (`capabilities.json`).
 - `examples/godot/` — focused GDScript integration examples.
-- `build/game/` — standalone Godot 4.5+ game projects (`build/game`, `build/game/fps`, `build/game/survival`).
-- `scripts/build-godot-sdk.sh` — one-command native GDExtension build and addon sync script.
+- `scripts/build-godot-sdk.sh` — one-command native GDExtension build script.
 
 ## Prebuilt SDK Installation
 
 ### Graphical Installers (Recommended)
-Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.28.1`):
+Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.28.2`):
 - **macOS (Universal — Apple Silicon & Intel):** `popgun-godot-sdk-v*-macos-installer.dmg`
 - **Windows (x64):** `popgun-godot-sdk-v*-windows-setup.exe`
 - **Linux (x64):** `popgun-godot-sdk-v*-linux-installer.run`
@@ -57,18 +63,12 @@ brew install --cask popgun-arena galleon-blacktide new-nassau
 cargo test --workspace --locked
 ```
 
-### 2. Build the Native GDExtension & Sync Addons
+### 2. Build the Native GDExtension
 ```bash
 ./scripts/build-godot-sdk.sh --release
 ```
 
-This compiles `sdk-godot` into `godot/addons/popgun/bin/` and syncs `addons/popgun` into all three standalone game projects:
-- `build/game/` (PopGun Space Arena)
-- `build/game/fps/` (Galleon Blacktide FPS)
-- `build/game/survival/` (New Nassau Survival)
-
-### 3. Open in Godot 4.5+
-Open `build/game/project.godot`, `build/game/fps/project.godot`, or `build/game/survival/project.godot` in Godot 4.5+ and press **F5** to run or export directly.
+This compiles `sdk-godot` into `godot/addons/popgun/bin/`. Copy `godot/addons/popgun/` into your Godot 4.5+ project's `addons/popgun/` directory.
 
 ## Code Examples (`examples/godot/`)
 

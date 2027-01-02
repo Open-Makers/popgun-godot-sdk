@@ -15,16 +15,17 @@ Official **Godot 4.5+** GDExtension SDK for the **PopGun Multiplayer Engine** (p
 1. Install the addon into `res://addons/popgun/` (using an installer or the release `.zip`).
 2. Open your Godot 4.5+ project (or click **Project → Reload Current Project**).
 3. Press **F1** in the Godot editor and search **`PopgunClient`** to browse the built-in native Class Reference (compiled into the GDExtension via `register-docs`).
-4. Open `res://addons/popgun/demo/demo.tscn` and press **F6**.
+4. Follow `res://addons/popgun/docs/getting-started.md` or clone one of the standalone demo games below.
 5. Enter your server `host:port` (default UDP port `7777`) or use **Matchmake** (`POST /matchmake`), optionally enable up to 24 local bots, and click **Connect**.
 6. Press **F3** or **`~`** in-game to open the **Engine Telemetry HUD** (live RTT & KB/s sparklines, Snapshot Rate pace, Server Ghost, Approx. AOI Ring, and one-click Reconnect).
 
-## Included Reference Games
+## Standalone Reference Games
 
-| Game | Genre / Ruleset | Entry Scene | Notes |
+| Game | Genre / Ruleset | Repository | Notes |
 | --- | --- | --- | --- |
-| Space Arena | `space` (30 Hz) | `res://addons/popgun/demo/demo.tscn` | 6DOF space combat, telemetry HUD, local AI bots |
-| Galleon Blacktide | `fps` (128 Hz) | `res://addons/popgun/games/fps/fps_arena.tscn` | 18th-century 3-deck pirate ship FPS (`maps/blacktide.pgmap`), Flintlock/Cutlass/Blunderbuss, 6 pirate avatars, sea-shanty soundtrack |
+| Space Arena | `space` (30 Hz) | [`Open-Makers/popgun-space-arena-godot`](https://github.com/Open-Makers/popgun-space-arena-godot) | 6DOF space combat, telemetry HUD, local AI bots |
+| Galleon Blacktide | `fps` (128 Hz) | [`Open-Makers/popgun-galleon-blacktide`](https://github.com/Open-Makers/popgun-galleon-blacktide) | 18th-century 3-deck pirate ship FPS (FastDL `.pgmap`), Flintlock/Cutlass/Blunderbuss, 6 pirate avatars |
+| New Nassau | `survival` (30 Hz) | [`Open-Makers/popgun-new-nassau`](https://github.com/Open-Makers/popgun-new-nassau) | Persistent voxel survival sandbox |
 
 ## Supported Rulesets
 

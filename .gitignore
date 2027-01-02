@@ -1,7 +1,3 @@
 /target/
-build/game/**/.godot/
 godot/addons/popgun/bin/
-build/game/addons/
-build/game/fps/addons/
-build/game/survival/addons/
 .DS_Store

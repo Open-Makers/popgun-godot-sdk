@@ -15,25 +15,20 @@
   ],
   "examples": [
     {
-      "name": "space-arena-demo",
+      "name": "space-arena-godot",
       "rules": "space",
-      "scene": "res://addons/popgun/demo/demo.tscn",
-      "script": "res://addons/popgun/demo/demo.gd"
+      "repo": "https://github.com/Open-Makers/popgun-space-arena-godot"
     },
     {
-      "name": "fps-arena-blacktide",
+      "name": "galleon-blacktide",
       "rules": "fps",
-      "scene": "res://addons/popgun/games/fps/fps_arena.tscn",
-      "script": "res://addons/popgun/games/fps/fps_arena.gd",
-      "map_pgmap": "fastdl (announced via Control::MapFile, verified with SHA-256)",
-      "server_config": "res://addons/popgun/games/fps/server.toml"
+      "repo": "https://github.com/Open-Makers/popgun-galleon-blacktide",
+      "map_pgmap": "fastdl (announced via Control::MapFile, verified with SHA-256)"
     },
     {
-      "name": "survival-voxel-sandbox",
+      "name": "new-nassau",
       "rules": "survival",
-      "scene": "res://addons/popgun/games/survival/sandbox.tscn",
-      "script": "res://addons/popgun/games/survival/sandbox.gd",
-      "server_config": "res://addons/popgun/games/survival/server.toml"
+      "repo": "https://github.com/Open-Makers/popgun-new-nassau"
     }
   ],
   "local_actions": [
