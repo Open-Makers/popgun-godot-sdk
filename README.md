@@ -30,7 +30,7 @@ This repository publishes 100% of the client-side source code with zero obfuscat
 ## Prebuilt SDK Installation
 
 ### Graphical Installers (Recommended)
-Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.28.2`):
+Download from the [latest release](https://github.com/Open-Makers/popgun-godot-sdk/releases/latest) (current release: `v0.28.3`):
 - **macOS (Universal — Apple Silicon & Intel):** `popgun-godot-sdk-v*-macos-installer.dmg`
 - **Windows (x64):** `popgun-godot-sdk-v*-windows-setup.exe`
 - **Linux (x64):** `popgun-godot-sdk-v*-linux-installer.run`
@@ -48,8 +48,8 @@ irm https://github.com/Open-Makers/popgun-godot-sdk/releases/latest/download/ins
 
 ### Homebrew Tap (Standalone Demo Games on macOS)
 ```bash
-brew tap open-makers/popgun https://github.com/Open-Makers/popgun-godot-sdk
-brew install --cask popgun-arena galleon-blacktide new-nassau
+brew tap open-makers/popgun-games && brew trust open-makers/popgun-games
+brew install --cask open-makers/popgun-games/popgun-arena open-makers/popgun-games/galleon-blacktide open-makers/popgun-games/new-nassau
 ```
 
 ## Build from Source

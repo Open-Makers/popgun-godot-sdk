@@ -1,3 +1,6 @@
 {
-  "popgun-arena-unity": "open-makers/popgun-unity"
+  "popgun-arena": "open-makers/popgun-games",
+  "galleon-blacktide": "open-makers/popgun-games",
+  "new-nassau": "open-makers/popgun-games",
+  "popgun-arena-unity": "open-makers/popgun-games"
 }
